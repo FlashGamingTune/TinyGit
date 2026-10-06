@@ -105,66 +105,94 @@ void add_file(char *filename)
 
 	if (file == NULL)
 	{
-		printf("Could not open file : %s\n%s \n",filename, strerror(errno));
+		printf("Could not open file : %s\n%s\n",filename, strerror(errno));
 		return;		
-		
+
 	}
 	else if (folder_file_path == NULL)
 	{
-		printf("Could not write file : %s\n%s \n",full_path, strerror(errno));
+		printf("Could not write file : %s\n%s\n",full_path, strerror(errno));
 		fclose(file);
 		return;
 	}
-	else
+
+	printf("File opened successfully : %s\n", filename);
+
+	printf("\nAdding file: %s", filename);
+
+	printf("\n__________________________________________________________________________________\n");
+
+	int characters;
+	while ( (characters = (fgetc(file))) != EOF )
 	{
+		putchar(characters);
+		fputc(characters, folder_file_path);
+	}
 
-		printf("File opened successfully : %s\n", filename);
+	printf("\n__________________________________________________________________________________\n");
 
-		printf("\nAdding file: %s", filename);
-
-		printf("\n__________________________________________________________________________________\n");
-
-		int characters;
-		while ( (characters = (fgetc(file))) != EOF )
-		{
-			putchar(characters);
-			fputc(characters, folder_file_path);
-		}
-
-		printf("\n__________________________________________________________________________________\n");
+	if(sha256_hash(filename, result)){
+		printf("File name : %s\n" filename);
+		printf("64 bit Hash value : %s\n", result);
+	}
 
 		fclose(file);
-		fclose(folder_file_path);
+	fclose(folder_file_path);
 
-    //
-    // TODO: Remove this While loop this is just for testing purposes. (I don't know how to use debug :P) 
-    //
+	//
+	// TODO: Remove this While loop this is just for testing purposes. (I don't know how to use debug :P) 
+	//
 
-		// Check if the file have added to the Objectes Folder
+	// Check if the file have added to the Objectes Folder
 
-		folder_file_path = fopen(full_path, "r");
-		if(folder_file_path == NULL) 
-		{
-			printf("Could not open File : %s\n%s\n", full_path, strerror(errno));
-  
-			return;
-		}
-		printf("\nCopied file to : %s\n", full_path);
+	folder_file_path = fopen(full_path, "r");
+	if(folder_file_path == NULL) 
+	{
+		printf("Could not open File : %s\n%s\n", full_path, strerror(errno));
 
-		printf("\nCopied Contents : \n\n");
-		int characters2;
-		while ( ( characters2 = (fgetc(folder_file_path)) ) != EOF )
-		{
-			putchar(characters2);
-		}
-		fclose(folder_file_path);
+		return;
 	}
-	
+	printf("\nCopied file to : %s\n", full_path);
+
+	printf("\nCopied Contents : \n\n");
+	int characters2;
+	while ( ( characters2 = (fgetc(folder_file_path)) ) != EOF )
+	{
+		putchar(characters2);
+	}
+	fclose(folder_file_path);
+
 }
 
+// SHA256 Hashing
 int sha256_hash(const char *filename, char *output){
-  
-  return 1;
+	FILE *file = fopen(filename, "rb");
+	if (file == NULL)
+	{
+		printf("Could not open file : %s\n%s \n",filename, strerror(errno));
+		return;		
+
+	}
+
+	SHA256_CTX sha_context;
+	SHA256_Init(&sha_context);
+
+	unsigned char buffer[64000];
+	size_t bytes_read = 0;
+
+	while ( (bytes_read = fread(buffer, 1, sizeof(buffer), file) ) ){
+		SHA256_Update(&sha_context, buffer, bytes_read);
+	}
+
+	fcolse(file);
+
+	for (int i = 0; i < SHA256_DIGEST_LENGTH; i++){
+		sprintf(output + (i * 2), "%02x", raw_hash[i]);
+	}
+
+	output[SHA256_DIGEST_LENGTH * 2] = '\0';
+
+	return 1;
 }
 
 int main(int argc, char *argv[])
