@@ -4,7 +4,7 @@
 #include <errno.h>
 #include <openssl/sha.h>
 
-int hash_file(const char *filename, char *output){
+int sha256_hash(const char *filename, char *output){
   FILE *file = fopen(filename, "rb");
   if (file == NULL) {
     printf("ERROR: Could not able to open File : %s", filename);
@@ -34,18 +34,3 @@ int hash_file(const char *filename, char *output){
   return 1;
 }
 
-int main(){
-
-  const char *file_path = "hello.txt";
-  char result[SHA256_DIGEST_LENGTH * 2 + 1];
-
-  if(hash_file(file_path, result)){
-    printf("File name   : %s\n", file_path);
-    printf("SHA256 sums : %s\n", result);
-  }
-  else {
-    printf("Error: Could not open or read the file '%s'\nReason : %s", file_path, strerror(errno));
-  }
-
-  return 0;
-}
